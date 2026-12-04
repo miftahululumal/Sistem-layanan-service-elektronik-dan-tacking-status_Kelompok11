@@ -2,7 +2,7 @@
 @section('title', 'Bayar '.$order->ticket_number)
 @section('heading', 'Tagihan')
 @push('head')<link rel="stylesheet" href="{{ asset('pay-manual.css') }}?v={{ @filemtime(public_path('pay-manual.css')) }}">@endpush
-@push('scripts')<script src="{{ asset('pay-manual.js') }}?v={{ @filemtime(public_path('pay-manual.js')) }}" defer></script>@endpush
+@push('scripts')<script src="{{ asset('qrcode.js') }}" defer></script><script src="{{ asset('pay-manual.js') }}?v={{ @filemtime(public_path('pay-manual.js')) }}" defer></script>@endpush
 @section('content')
 <x-page-head :title="$order->ticket_number" :sub="$order->device->full_name.' · '.$order->serviceType->name">
     <x-status-badge :status="$order->current_status" />

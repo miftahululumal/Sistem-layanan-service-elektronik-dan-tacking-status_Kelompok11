@@ -1,0 +1,35 @@
+# ---------- 1) Build aset frontend (Vite) ----------
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+# ---------- 2) Aplikasi Laravel di FrankenPHP ----------
+FROM dunglas/frankenphp:1-php8.4
+
+# ekstensi PHP: Postgres (Supabase), bcmath (hitungan pembayaran), gambar, dll.
+RUN install-php-extensions pdo_pgsql pgsql bcmath gd intl zip opcache mbstring exif
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-interaction --prefer-dist --optimize-autoloader
+
+COPY . .
+COPY --from=assets /app/public/build ./public/build
+COPY Caddyfile /etc/frankenphp/Caddyfile
+
+RUN composer dump-autoload --optimize --no-dev \
+    && php artisan package:discover --ansi \
+    && mkdir -p storage/framework/{cache,sessions,views} storage/logs bootstrap/cache \
+    && chmod -R 777 storage bootstrap/cache \
+    && php artisan event:cache \
+    && php artisan view:cache
+
+# JANGAN cache config/route di sini: variabel lingkungan baru tersedia saat container berjalan.
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    LOG_CHANNEL=stderr
