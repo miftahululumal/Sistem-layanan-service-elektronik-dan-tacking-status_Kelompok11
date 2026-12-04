@@ -10,6 +10,15 @@ class Customer extends Model
 {
     protected $fillable = ['customer_code', 'name', 'phone', 'email', 'address'];   // user_id diset eksplisit
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $m) {
+            if ($m->isDirty('phone')) {
+                $m->phone_normalized = \App\Support\Phone::normalize($m->phone);
+            }
+        });
+    }
+    
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -10,6 +10,15 @@ class Technician extends Model
 {
     protected $fillable = ['technician_code', 'specialization', 'phone', 'availability'];
 
+    protected static function booted(): void
+    {
+        static::saving(function (self $m) {
+            if ($m->isDirty('phone')) {
+                $m->phone_normalized = \App\Support\Phone::normalize($m->phone);
+            }
+        });
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
