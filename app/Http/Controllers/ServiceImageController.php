@@ -34,9 +34,9 @@ class ServiceImageController extends Controller
         $img = ServiceImage::with('serviceOrder.customer')->findOrFail($image);
         Gate::authorize('view', $img);
 
-        abort_unless(Storage::disk('local')->exists($img->image_path), 404);
+        abort_unless(Storage::disk()->exists($img->image_path), 404);
 
-        return Storage::disk('local')->response($img->image_path, null, [
+        return Storage::disk()->response($img->image_path, null, [
             'Content-Disposition' => 'inline',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, max-age=600',

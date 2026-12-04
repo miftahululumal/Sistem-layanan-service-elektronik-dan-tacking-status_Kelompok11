@@ -35,7 +35,7 @@ class SafeImage
             }
             $data = (string) ob_get_clean();
             imagedestroy($img);
-            Storage::disk('local')->put($name, $data);
+            Storage::disk()->put($name, $data);
 
             return $name;
         }
@@ -44,7 +44,7 @@ class SafeImage
         if (! $ext || @getimagesizefromstring($raw) === false) {
             throw ValidationException::withMessages([$field => 'File bukan gambar yang valid.']);
         }
-        Storage::disk('local')->put($name.'.'.$ext, $raw);
+        Storage::disk()->put($name.'.'.$ext, $raw);
 
         return $name.'.'.$ext;
     }

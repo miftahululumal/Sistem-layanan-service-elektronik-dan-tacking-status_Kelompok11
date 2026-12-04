@@ -21,7 +21,7 @@ class PaymentFileController extends Controller
             || ($u->role === Role::Customer && $payment->serviceOrder->customer?->user_id === $u->id);
 
         // 404 (bukan 403) agar keberadaan file milik orang lain tidak terbongkar
-        abort_unless($allowed && $payment->proof_path && Storage::disk('local')->exists($payment->proof_path), 404);
+        abort_unless($allowed && $payment->proof_path && Storage::disk()->exists($payment->proof_path), 404);
 
         return $this->file($payment->proof_path);
     }
@@ -29,7 +29,7 @@ class PaymentFileController extends Controller
     public function channelQr(Request $request, PaymentChannel $channel): Response
     {
         abort_unless(
-            $channel->qr_path && ($channel->is_active || $request->user()->role === Role::Admin) && Storage::disk('local')->exists($channel->qr_path),
+            $channel->qr_path && ($channel->is_active || $request->user()->role === Role::Admin) && Storage::disk()->exists($channel->qr_path),
             404
         );
 
@@ -38,7 +38,7 @@ class PaymentFileController extends Controller
 
     private function file(string $path): Response
     {
-        return Storage::disk('local')->response($path, null, [
+        return Storage::disk()->response($path, null, [
             'Content-Disposition' => 'inline',
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, max-age=600',

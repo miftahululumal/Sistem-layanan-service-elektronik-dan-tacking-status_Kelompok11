@@ -34,14 +34,14 @@ class ImageService
             $data = ob_get_clean();
             imagedestroy($img);
             $path .= '.jpg';
-            Storage::disk('local')->put($path, $data);
+            Storage::disk()->put($path, $data);
         } else {
             $ext = in_array($file->guessExtension(), ['jpg', 'jpeg', 'png', 'webp'], true) ? $file->guessExtension() : null;
             if (! $ext || @getimagesizefromstring($raw) === false) {
                 throw ValidationException::withMessages(['image' => 'File bukan gambar yang valid.']);
             }
             $path .= '.'.$ext;
-            Storage::disk('local')->put($path, $raw);
+            Storage::disk()->put($path, $raw);
         }
 
         return $order->images()->create([

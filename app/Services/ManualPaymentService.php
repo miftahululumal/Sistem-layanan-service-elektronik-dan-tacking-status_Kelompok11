@@ -66,7 +66,7 @@ class ManualPaymentService
             }
         } catch (\Throwable $e) {
             if ($path) {
-                Storage::disk('local')->delete($path);       // jangan menyisakan file yatim
+                Storage::disk()->delete($path);       // jangan menyisakan file yatim
             }
             throw $e;
         }

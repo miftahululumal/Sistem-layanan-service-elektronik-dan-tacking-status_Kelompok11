@@ -76,7 +76,7 @@ class PaymentChannelController extends Controller
         if ($request->hasFile('qr_image') && $channel->type === PaymentChannelType::Qris) {
             $new = SafeImage::store($request->file('qr_image'), 'payment-channels', 'png', 'qr_image');
             if ($channel->qr_path) {
-                Storage::disk('local')->delete($channel->qr_path);
+                Storage::disk()->delete($channel->qr_path);
             }
             $data['qr_path'] = $new;
         }
