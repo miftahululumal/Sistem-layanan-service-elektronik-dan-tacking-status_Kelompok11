@@ -33,3 +33,17 @@ RUN composer dump-autoload --optimize --no-dev \
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr
+
+    
+{
+    frankenphp
+    order php_server before file_server
+}
+
+:3000 {
+    root * /app/public
+
+    encode zstd br gzip
+
+    php_server
+}
