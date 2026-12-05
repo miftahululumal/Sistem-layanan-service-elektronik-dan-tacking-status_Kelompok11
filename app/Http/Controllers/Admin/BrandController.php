@@ -25,6 +25,13 @@ class BrandController extends MasterController
         return ['name' => ['required', 'string', 'max:100', 'regex:/^[\pL\pN\s.,\'\-\/&()]+$/u', Rule::unique('brands', 'name')->ignore($record?->id)]];
     }
 
+    protected function inUseMessage(Model $record): ?string
+    {
+        return $record->devices()->exists()
+            ? 'Merek tidak dapat dihapus karena masih digunakan oleh perangkat. Nonaktifkan saja jika tidak ingin tampil.'
+            : null;
+    }
+
     private function categoryRules(): array
     {
         return [

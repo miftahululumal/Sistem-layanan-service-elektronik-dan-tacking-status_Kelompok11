@@ -93,4 +93,16 @@ class PaymentChannelController extends Controller
 
         return back()->with('status', $channel->is_active ? 'Metode diaktifkan.' : 'Metode dinonaktifkan.');
     }
+
+    public function destroy(PaymentChannel $channel)
+    {
+        $qrPath = $channel->qr_path;
+        $channel->delete();
+
+        if ($qrPath) {
+            Storage::disk()->delete($qrPath);
+        }
+
+        return back()->with('status', 'Metode pembayaran dihapus.');
+    }
 }

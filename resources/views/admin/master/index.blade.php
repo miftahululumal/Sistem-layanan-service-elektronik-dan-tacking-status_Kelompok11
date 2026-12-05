@@ -7,7 +7,7 @@
     $isBrand = $route === 'brands';
     $extra = $isBrand ? 1 : 0;      // kolom tambahan "Kategori" khusus merek
 @endphp
-<x-page-head :title="$meta['title']" sub="Data tidak dihapus, hanya dinonaktifkan agar riwayat transaksi tetap utuh." />
+<x-page-head :title="$meta['title']" sub="Kelola data master. Data yang masih dipakai transaksi hanya bisa dinonaktifkan." />
 @if ($isBrand)
     <p class="text-sm text-muted mb-4 -mt-3">Centang <b>kategori</b> tempat merek itu dipakai. Pelanggan yang memilih kategori <i>Laptop</i> hanya melihat merek yang dicentang untuk Laptop. Merek yang <b>belum dipetakan</b> tidak akan tampil di daftar pilihan. Merek berstatus <b>Nonaktif</b> bisa jadi tambahan dari pelanggan (pilihan "Lainnya"); klik <b>Aktifkan</b> agar muncul untuk semua pelanggan.</p>
 @endif
@@ -43,6 +43,7 @@
             <td class="text-right whitespace-nowrap">
                 <button type="button" class="btn btn-sm" data-toggle="#edit-{{ $it->id }}"><x-icon name="edit" class="w-3.5 h-3.5" />Ubah</button>
                 <form class="inline" method="POST" action="{{ route('admin.'.$route.'.toggle', $it->id) }}">@csrf @method('PATCH')<button class="btn btn-sm {{ $it->is_active ? 'btn-danger' : 'btn-ok' }}" type="submit">{{ $it->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
+                <form class="inline" method="POST" action="{{ route('admin.'.$route.'.destroy', $it->id) }}" data-confirm="Hapus {{ strtolower($meta['title']) }} '{{ $it->name }}'?">@csrf @method('DELETE')<button class="btn btn-sm btn-danger" type="submit"><x-icon name="trash" class="w-3.5 h-3.5" />Hapus</button></form>
             </td>
         </tr>
         <tr id="edit-{{ $it->id }}" class="hidden"><td colspan="{{ count($meta['fields']) + 2 + $extra }}">

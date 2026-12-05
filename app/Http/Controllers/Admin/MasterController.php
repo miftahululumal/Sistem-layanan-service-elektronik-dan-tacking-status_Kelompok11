@@ -4,9 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
-/** Basis CRUD data master (kategori, merek, jenis layanan). Data tidak dihapus, hanya dinonaktifkan. */
+/** Basis CRUD data master (kategori, merek, jenis layanan). */
 abstract class MasterController extends Controller
 {
     /** @return class-string<Model> */
@@ -16,6 +17,12 @@ abstract class MasterController extends Controller
     abstract protected function meta(): array;
 
     abstract protected function rules(?Model $record): array;
+
+    /** Cek apakah data masih dipakai oleh transaksi/perangkat sebelum dihapus. */
+    protected function inUseMessage(Model $record): ?string
+    {
+        return null;
+    }
 
     public function index(Request $request)
     {
@@ -49,5 +56,22 @@ abstract class MasterController extends Controller
         $record->update(['is_active' => ! $record->is_active]);
 
         return back()->with('status', 'Status '.$this->meta()['title'].' diperbarui.');
+    }
+
+    public function destroy(int $id)
+    {
+        $record = ($this->model())::findOrFail($id);
+
+        if ($reason = $this->inUseMessage($record)) {
+            return back()->withErrors(['delete' => $reason]);
+        }
+
+        try {
+            $record->delete();
+        } catch (QueryException) {
+            return back()->withErrors(['delete' => $this->meta()['title'].' tidak dapat dihapus karena masih digunakan oleh data lain.']);
+        }
+
+        return back()->with('status', $this->meta()['title'].' berhasil dihapus.');
     }
 }

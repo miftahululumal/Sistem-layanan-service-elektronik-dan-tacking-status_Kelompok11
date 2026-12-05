@@ -23,4 +23,11 @@ class CategoryController extends MasterController
     {
         return ['name' => ['required', 'string', 'max:100', 'regex:/^[\\pL\\pN\\s.,\'\\-\\/&()]+$/u', Rule::unique('categories', 'name')->ignore($record?->id)], 'description' => ['nullable', 'string', 'max:500']];
     }
+
+    protected function inUseMessage(Model $record): ?string
+    {
+        return $record->devices()->exists()
+            ? 'Kategori tidak dapat dihapus karena masih digunakan oleh perangkat. Nonaktifkan saja jika tidak ingin tampil.'
+            : null;
+    }
 }

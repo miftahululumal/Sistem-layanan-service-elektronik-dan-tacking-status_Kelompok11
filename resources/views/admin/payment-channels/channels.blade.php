@@ -43,6 +43,7 @@
             <div class="flex flex-wrap gap-2 mt-4">
                 <button type="button" class="btn btn-sm" data-toggle="#edit-ch-{{ $ch->id }}"><x-icon name="edit" class="w-3.5 h-3.5" />Ubah</button>
                 <form method="POST" action="{{ route('admin.payment-channels.toggle', $ch) }}">@csrf @method('PATCH')<button class="btn btn-sm {{ $ch->is_active ? 'btn-danger' : 'btn-ok' }}" type="submit">{{ $ch->is_active ? 'Nonaktifkan' : 'Aktifkan' }}</button></form>
+                <form method="POST" action="{{ route('admin.payment-channels.destroy', $ch) }}" data-confirm="Hapus metode pembayaran '{{ $ch->name }}'?">@csrf @method('DELETE')<button class="btn btn-sm btn-danger" type="submit"><x-icon name="trash" class="w-3.5 h-3.5" />Hapus</button></form>
             </div>
 
             <form id="edit-ch-{{ $ch->id }}" class="hidden mt-4 space-y-3 border-t border-line pt-4" method="POST" action="{{ route('admin.payment-channels.update', $ch) }}" enctype="multipart/form-data">

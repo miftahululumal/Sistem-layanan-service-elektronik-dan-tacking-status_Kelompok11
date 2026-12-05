@@ -6,9 +6,8 @@ use App\Enums\ImageType;
 use App\Models\ServiceImage;
 use App\Models\ServiceOrder;
 use App\Models\User;
+use App\Support\SafeImage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ImageService
@@ -25,24 +24,7 @@ class ImageService
             throw ValidationException::withMessages(['image' => 'Jumlah foto maksimum per order tercapai ('.self::MAX_PER_ORDER.').']);
         }
 
-        $raw = file_get_contents($file->getRealPath());
-        $path = 'service-images/'.$order->id.'/'.Str::uuid();
-
-        if (function_exists('imagecreatefromstring') && ($img = @imagecreatefromstring($raw)) !== false) {
-            ob_start();
-            imagejpeg($img, null, 85);
-            $data = ob_get_clean();
-            imagedestroy($img);
-            $path .= '.jpg';
-            Storage::disk()->put($path, $data);
-        } else {
-            $ext = in_array($file->guessExtension(), ['jpg', 'jpeg', 'png', 'webp'], true) ? $file->guessExtension() : null;
-            if (! $ext || @getimagesizefromstring($raw) === false) {
-                throw ValidationException::withMessages(['image' => 'File bukan gambar yang valid.']);
-            }
-            $path .= '.'.$ext;
-            Storage::disk()->put($path, $raw);
-        }
+        $path = SafeImage::store($file, 'service-images/'.$order->id, 'jpg', 'image');
 
         return $order->images()->create([
             'uploaded_by' => $by->id,

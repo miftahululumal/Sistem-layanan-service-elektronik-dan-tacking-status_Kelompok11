@@ -6,9 +6,9 @@ use App\Http\Requests\UploadImageRequest;
 use App\Models\ServiceImage;
 use App\Models\ServiceOrder;
 use App\Services\ImageService;
+use App\Support\SafeImage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class ServiceImageController extends Controller
@@ -34,12 +34,6 @@ class ServiceImageController extends Controller
         $img = ServiceImage::with('serviceOrder.customer')->findOrFail($image);
         Gate::authorize('view', $img);
 
-        abort_unless(Storage::disk()->exists($img->image_path), 404);
-
-        return Storage::disk()->response($img->image_path, null, [
-            'Content-Disposition' => 'inline',
-            'X-Content-Type-Options' => 'nosniff',
-            'Cache-Control' => 'private, max-age=600',
-        ]);
+        return SafeImage::response($img->image_path);
     }
 }

@@ -9,6 +9,6 @@ class ServiceImagePolicy
 {
     public function view(User $user, ServiceImage $image): bool
     {
-        return $user->can('view', $image->serviceOrder);
+        return $image->serviceOrder !== null && $user->can('view', $image->serviceOrder);
     }
 }

@@ -63,6 +63,7 @@ Route::middleware(['auth', 'active'])->group(function () {
             Route::post($uri, [$ctl, 'store'])->name($uri.'.store');
             Route::put($uri.'/{id}', [$ctl, 'update'])->whereNumber('id')->name($uri.'.update');
             Route::patch($uri.'/{id}/toggle', [$ctl, 'toggle'])->whereNumber('id')->name($uri.'.toggle');
+            Route::delete($uri.'/{id}', [$ctl, 'destroy'])->whereNumber('id')->name($uri.'.destroy');
         }
 
         Route::get('service-orders', [Admin\ServiceOrderController::class, 'index'])->name('service-orders.index');
@@ -84,6 +85,7 @@ Route::middleware(['auth', 'active'])->group(function () {
         Route::post('payment-channels', [Admin\PaymentChannelController::class, 'store'])->middleware('throttle:20,1')->name('payment-channels.store');
         Route::put('payment-channels/{channel}', [Admin\PaymentChannelController::class, 'update'])->whereNumber('channel')->name('payment-channels.update');
         Route::patch('payment-channels/{channel}/toggle', [Admin\PaymentChannelController::class, 'toggle'])->whereNumber('channel')->name('payment-channels.toggle');
+        Route::delete('payment-channels/{channel}', [Admin\PaymentChannelController::class, 'destroy'])->whereNumber('channel')->name('payment-channels.destroy');
 
         Route::get('reports', [Admin\ReportController::class, 'index'])->name('reports.index');
         Route::get('reports/csv', [Admin\ReportController::class, 'csv'])->name('reports.csv');
