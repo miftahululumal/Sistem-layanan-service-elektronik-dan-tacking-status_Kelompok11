@@ -11,7 +11,13 @@ use App\Models\User;
 use App\Services\ImageService;
 use App\Services\ServiceOrderService;
 use App\Support\Codes;
+use Aws\Handler\GuzzleV6\GuzzleHandler;
 use Database\Seeders\MasterDataSeeder;
+use GuzzleHttp\Client;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\Response as Psr7Response;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -120,5 +126,73 @@ class ServiceImageServingTest extends TestCase
             ImageType::Before,
             'Test'
         );
+    }
+
+    public function test_jpeg_upload_is_stored_and_served(): void
+    {
+        Storage::fake('local');
+        $owner = $this->makeUser(Role::Customer, 'owner4@test.id');
+        $order = $this->makeOrder($owner);
+
+        $img = app(ImageService::class)->store(
+            $order,
+            UploadedFile::fake()->image('photo.jpg', 120, 90),
+            $owner,
+            ImageType::Before,
+            'Foto JPEG'
+        );
+
+        Storage::disk('local')->assertExists($img->image_path);
+        $this->actingAs($owner)->get(route('images.show', $img->id))
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg');
+    }
+
+    public function test_s3_driver_omits_acl_header_when_omit_acl_is_enabled(): void
+    {
+        $history = [];
+        $stack = HandlerStack::create(new MockHandler([new Psr7Response(200, ['ETag' => '"ok"'])]));
+        $stack->push(Middleware::history($history));
+
+        config([
+            'filesystems.disks.s3' => [
+                'driver' => 's3',
+                'key' => 'key',
+                'secret' => 'secret',
+                'region' => 'ap-southeast-1',
+                'bucket' => 'bucket',
+                'endpoint' => 'https://example.storage.supabase.co/storage/v1/s3',
+                'use_path_style_endpoint' => true,
+                'omit_acl' => true,
+                'request_checksum_calculation' => 'when_required',
+                'response_checksum_validation' => 'when_required',
+                'http_handler' => new GuzzleHandler(new Client(['handler' => $stack])),
+                'throw' => true,
+            ],
+        ]);
+
+        Storage::purge('s3');
+        $this->assertTrue(Storage::disk('s3')->put('service-images/1/a.jpg', 'bytes'));
+        $this->assertCount(1, $history);
+        $this->assertFalse($history[0]['request']->hasHeader('x-amz-acl'));
+    }
+
+    public function test_s3_driver_with_endpoint_and_missing_credentials_fails_fast(): void
+    {
+        config([
+            'filesystems.disks.s3' => [
+                'driver' => 's3',
+                'key' => null,
+                'secret' => null,
+                'region' => 'ap-southeast-1',
+                'bucket' => 'bucket',
+                'endpoint' => 'https://example.storage.supabase.co/storage/v1/s3',
+            ],
+        ]);
+
+        Storage::purge('s3');
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('AWS_ACCESS_KEY_ID');
+        Storage::disk('s3');
     }
 }

@@ -40,6 +40,7 @@ return [
             'url' => env('AWS_URL'),
             'endpoint' => $endpoint ? rtrim((string) $endpoint, '/') : null,
             'use_path_style_endpoint' => filter_var(env('AWS_USE_PATH_STYLE_ENDPOINT', true), FILTER_VALIDATE_BOOL),
+            'omit_acl' => filter_var(env('AWS_OMIT_ACL', (bool) $endpoint), FILTER_VALIDATE_BOOL),
             'request_checksum_calculation' => 'when_required',
             'response_checksum_validation' => 'when_required',
             'throw' => false,

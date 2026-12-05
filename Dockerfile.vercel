@@ -26,6 +26,9 @@ RUN install-php-extensions \
     mbstring \
     exif
 
+# Konfigurasi batas upload & memori untuk pemrosesan gambar GD
+RUN printf "memory_limit=256M\nupload_max_filesize=10M\npost_max_size=25M\n" > /usr/local/etc/php/conf.d/uploads.ini
+
 # Instal Composer
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 

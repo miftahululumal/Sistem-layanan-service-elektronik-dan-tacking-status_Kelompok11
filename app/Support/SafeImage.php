@@ -13,12 +13,18 @@ class SafeImage
 {
     public static function store(UploadedFile $file, string $dir, string $format = 'jpg', string $field = 'image'): string
     {
-        $raw = (string) file_get_contents($file->getRealPath());
+        $realPath = $file->getRealPath();
+        $raw = $realPath && is_readable($realPath) ? (string) file_get_contents($realPath) : '';
+        if ($raw === '') {
+            throw ValidationException::withMessages([$field => 'File gambar tidak dapat dibaca.']);
+        }
+
         $name = trim($dir, '/').'/'.Str::uuid();
 
         if (function_exists('imagecreatefromstring') && ($img = @imagecreatefromstring($raw)) !== false) {
-            $w = imagesx($img);
-            $h = imagesy($img);
+            $info = @getimagesizefromstring($raw);
+            $isJpeg = ($info[2] ?? null) === IMAGETYPE_JPEG;
+            unset($raw);
 
             ob_start();
             if ($format === 'png') {
@@ -26,8 +32,13 @@ class SafeImage
                 imagesavealpha($img, true);
                 imagepng($img, null, 6);
                 $name .= '.png';
+            } elseif ($isJpeg) {
+                imagejpeg($img, null, 88);
+                $name .= '.jpg';
             } else {
-                $bg = imagecreatetruecolor($w, $h);          // latar putih bila PNG transparan
+                $w = imagesx($img);
+                $h = imagesy($img);
+                $bg = imagecreatetruecolor($w, $h);          // latar putih bila PNG/WebP transparan
                 imagefill($bg, 0, 0, imagecolorallocate($bg, 255, 255, 255));
                 imagecopy($bg, $img, 0, 0, 0, 0, $w, $h);
                 imagejpeg($bg, null, 88);
