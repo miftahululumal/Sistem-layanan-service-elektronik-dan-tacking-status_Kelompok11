@@ -39,6 +39,8 @@ return [
                 'bucket' => env('AWS_BUCKET'),
                 'endpoint' => env('AWS_ENDPOINT'),
                 'use_path_style_endpoint' => true,
+                'request_checksum_calculation' => 'when_required',
+                'response_checksum_validation' => 'when_required',
                 'throw' => false,
                 'report' => false,
             ]
